@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.git/
+.env
+backend/.env
+frontend/node_modules/
+frontend/dist/
+backend/.venv/
+.pytest_cache/
+*.db
+*.sqlite3
+

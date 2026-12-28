@@ -1,0 +1,361 @@
+{
+  "is_synthetic_fixture": true,
+  "model_id": "bharatgenai/Patram1.5-7B",
+  "documents_processed": [
+    "synthetic_tender_sample.pdf"
+  ],
+  "page_statuses": [
+    {
+      "document_name": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "image_path": "D:\\BIDRAKSHAK\\artifacts\\page_images\\synthetic_tender_sample_page_1.png",
+      "status": "success",
+      "raw_output_artifact_path": "D:\\BIDRAKSHAK\\artifacts\\raw_outputs\\synthetic_tender_sample_p1_transformers_20261228T081625Z.json",
+      "error_type": null,
+      "error_message": null
+    },
+    {
+      "document_name": "synthetic_tender_sample.pdf",
+      "page_number": 2,
+      "image_path": "D:\\BIDRAKSHAK\\artifacts\\page_images\\synthetic_tender_sample_page_2.png",
+      "status": "success",
+      "raw_output_artifact_path": "D:\\BIDRAKSHAK\\artifacts\\raw_outputs\\synthetic_tender_sample_p2_transformers_20261228T081625Z.json",
+      "error_type": null,
+      "error_message": null
+    }
+  ],
+  "identity": {
+    "tender_title": {
+      "value": "Supply & Installation of 50 Desktop Workstations",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "Tender Title: Supply & Installation of 50 Desktop Workstations",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "tender_reference_number": {
+      "value": "GEM/2026/B/SYNTHETIC/00421",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "Tender Ref No.: GEM/2026/B/SYNTHETIC/00421",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "department": {
+      "value": "Directorate of Technical Education (Synthetic Demo)",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "Procuring Department: Directorate of Technical Education (Synthetic Demo)",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "issuing_authority": {
+      "value": null,
+      "source_document": null,
+      "page_number": null,
+      "source_text": null,
+      "extraction_status": "MISSING",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "estimated_contract_value": {
+      "value": null,
+      "source_document": null,
+      "page_number": null,
+      "source_text": null,
+      "extraction_status": "MISSING",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    }
+  },
+  "timeline": {
+    "publication_date": {
+      "value": null,
+      "source_document": null,
+      "page_number": null,
+      "source_text": null,
+      "extraction_status": "MISSING",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "pre_bid_meeting_date": {
+      "value": null,
+      "source_document": null,
+      "page_number": null,
+      "source_text": null,
+      "extraction_status": "MISSING",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "clarification_deadline": {
+      "value": "05-01-2027 at 17:00 HRS IST",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "Pre-Bid Query Deadline: 05-01-2027 at 17:00 HRS IST",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": {
+        "raw_text": "05-01-2027 at 17:00 HRS IST",
+        "iso_date": "2027-01-05",
+        "iso_datetime": "2027-01-05T17:00:00"
+      },
+      "notes": null
+    },
+    "submission_deadline": {
+      "value": "15-01-2027 at 15:00 HRS IST",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "Bid Submission Deadline: 15-01-2027 at 15:00 HRS IST",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": {
+        "raw_text": "15-01-2027 at 15:00 HRS IST",
+        "iso_date": "2027-01-15",
+        "iso_datetime": "2027-01-15T15:00:00"
+      },
+      "notes": null
+    },
+    "opening_date": {
+      "value": null,
+      "source_document": null,
+      "page_number": null,
+      "source_text": null,
+      "extraction_status": "MISSING",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    }
+  },
+  "financial": {
+    "emd_amount": {
+      "value": "INR 2,50,000",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "EMD Amount: INR 2,50,000 (Exempted for valid MSE / Udyam Registered Bidders)",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": {
+        "raw_text": "INR 2,50,000",
+        "amount_inr": 250000.0,
+        "unit_detected": "INR"
+      },
+      "normalized_date": null,
+      "notes": null
+    },
+    "emd_exemption_conditions": {
+      "value": "Exempted for valid MSE / Udyam Registered Bidders",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "EMD Amount: INR 2,50,000 (Exempted for valid MSE / Udyam Registered Bidders)",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "minimum_annual_turnover": {
+      "value": "INR 1.50 Crore",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "Minimum Average Annual Turnover: INR 1.50 Crore over last 3 financial years",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": {
+        "raw_text": "INR 1.50 Crore",
+        "amount_inr": 15000000.0,
+        "unit_detected": "Crore"
+      },
+      "normalized_date": null,
+      "notes": null
+    },
+    "net_worth_requirements": {
+      "value": null,
+      "source_document": null,
+      "page_number": null,
+      "source_text": null,
+      "extraction_status": "MISSING",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "financial_year_period": {
+      "value": "FY 2023-24, 2024-25, 2025-26",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "CA-certified Annual Turnover Certificate (FY 2023-24, 2024-25, 2025-26)",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    }
+  },
+  "technical": {
+    "similar_work_definition": {
+      "value": "IT hardware supply orders",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "Similar Work Experience: At least 2 completed IT hardware supply orders",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "minimum_project_count": {
+      "value": 2,
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "At least 2 completed IT hardware supply orders",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "minimum_project_value": {
+      "value": "INR 40,00,000",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "each of value >= INR 40,00,000 in the last 5 years.",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": {
+        "raw_text": "INR 40,00,000",
+        "amount_inr": 4000000.0,
+        "unit_detected": "INR"
+      },
+      "normalized_date": null,
+      "notes": null
+    },
+    "required_completion_period": {
+      "value": null,
+      "source_document": null,
+      "page_number": null,
+      "source_text": null,
+      "extraction_status": "MISSING",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    },
+    "experience_date_window": {
+      "value": "last 5 years",
+      "source_document": "synthetic_tender_sample.pdf",
+      "page_number": 1,
+      "source_text": "each of value >= INR 40,00,000 in the last 5 years.",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT",
+      "normalized_currency": null,
+      "normalized_date": null,
+      "notes": null
+    }
+  },
+  "mandatory_documents": {
+    "certificates": [
+      {
+        "value": "Work Completion Certificates with Order Value and Completion Date",
+        "source_document": "synthetic_tender_sample.pdf",
+        "page_number": 1,
+        "source_text": "Work Completion Certificates with Order Value and Completion Date",
+        "extraction_status": "EXTRACTED",
+        "evidence_type": "EXPLICIT",
+        "normalized_currency": null,
+        "normalized_date": null,
+        "notes": null
+      }
+    ],
+    "registrations": [
+      {
+        "value": "Valid Udyam Registration Certificate",
+        "source_document": "synthetic_tender_sample.pdf",
+        "page_number": 1,
+        "source_text": "Valid Udyam Registration Certificate (for MSME EMD exemption)",
+        "extraction_status": "EXTRACTED",
+        "evidence_type": "EXPLICIT",
+        "normalized_currency": null,
+        "normalized_date": null,
+        "notes": null
+      }
+    ],
+    "declarations": [
+      {
+        "value": "Signed Non-Blacklisting Self-Declaration",
+        "source_document": "synthetic_tender_sample.pdf",
+        "page_number": 1,
+        "source_text": "Signed Non-Blacklisting Self-Declaration",
+        "extraction_status": "EXTRACTED",
+        "evidence_type": "EXPLICIT",
+        "normalized_currency": null,
+        "normalized_date": null,
+        "notes": null
+      }
+    ],
+    "financial_statements": [
+      {
+        "value": "CA-certified Annual Turnover Certificate (FY 2023-24, 2024-25, 2025-26)",
+        "source_document": "synthetic_tender_sample.pdf",
+        "page_number": 1,
+        "source_text": "CA-certified Annual Turnover Certificate (FY 2023-24, 2024-25, 2025-26)",
+        "extraction_status": "EXTRACTED",
+        "evidence_type": "EXPLICIT",
+        "normalized_currency": null,
+        "normalized_date": null,
+        "notes": null
+      }
+    ],
+    "technical_documents": [],
+    "other_required_attachments": []
+  },
+  "additional_conditions": {
+    "disqualification_clauses": [
+      {
+        "value": "Conditional bids or incomplete experience proofs are liable for rejection.",
+        "source_document": "synthetic_tender_sample.pdf",
+        "page_number": 2,
+        "source_text": "Conditional bids or incomplete experience proofs are liable for rejection.",
+        "extraction_status": "EXTRACTED",
+        "evidence_type": "EXPLICIT",
+        "normalized_currency": null,
+        "normalized_date": null,
+        "notes": null
+      }
+    ],
+    "special_eligibility_restrictions": [],
+    "required_formats": [],
+    "other_mandatory_conditions": [
+      {
+        "value": "All uploaded certificates must be clearly legible and signed by authorized signatory.",
+        "source_document": "synthetic_tender_sample.pdf",
+        "page_number": 2,
+        "source_text": "All uploaded certificates must be clearly legible and signed by authorized signatory.",
+        "extraction_status": "EXTRACTED",
+        "evidence_type": "EXPLICIT",
+        "normalized_currency": null,
+        "normalized_date": null,
+        "notes": null
+      }
+    ]
+  }
+}

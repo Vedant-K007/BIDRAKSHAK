@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --br-deep-navy: #071B3A;
+  --br-sidebar-navy: #0B2142;
+  --br-primary-blue: #185ADB;
+  --br-royal-blue: #2563EB;
+  --br-sky-blue: #60A5FA;
+  --br-cyan-accent: #0891B2;
+  --br-light-blue: #EFF6FF;
+  --br-page-bg: #F7F9FC;
+  --br-card-bg: #FFFFFF;
+  --br-secondary-surface: #F1F5F9;
+  --br-border: #E2E8F0;
+  --br-text-primary: #0F172A;
+  --br-text-secondary: #475569;
+  --br-text-muted: #64748B;
+  --br-accept: #15803D;
+  --br-accept-bg: #F0FDF4;
+  --br-review: #B45309;
+  --br-review-bg: #FFFBEB;
+  --br-abstain: #475569;
+  --br-abstain-bg: #F1F5F9;
+  --br-critical: #B91C1C;
+  --br-critical-bg: #FEF2F2;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--br-page-bg);
+    color: var(--br-text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

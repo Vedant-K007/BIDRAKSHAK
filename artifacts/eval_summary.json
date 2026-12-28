@@ -1,0 +1,51 @@
+{
+  "is_synthetic_fixture": true,
+  "dataset": "D:\\BIDRAKSHAK\\dataset\\test_cases.json",
+  "results": [
+    {
+      "system": "patram_alone",
+      "cases_evaluated": 10,
+      "decision_accuracy": 0.4,
+      "evidence_grounding_accuracy": 0.9,
+      "unsupported_accept_decisions": 2,
+      "silent_error_rate": 0.6,
+      "coverage": 0.9,
+      "review_rate": 0.0,
+      "abstention_rate": 0.1,
+      "stale_accept_after_amendments": 2,
+      "contradiction_detection_accuracy": 0.0,
+      "similar_work_correctness": 0.0,
+      "processing_failures": 1
+    },
+    {
+      "system": "patram_plus_rules",
+      "cases_evaluated": 10,
+      "decision_accuracy": 0.8,
+      "evidence_grounding_accuracy": 0.9,
+      "unsupported_accept_decisions": 0,
+      "silent_error_rate": 0.2,
+      "coverage": 0.8,
+      "review_rate": 0.3,
+      "abstention_rate": 0.2,
+      "stale_accept_after_amendments": 2,
+      "contradiction_detection_accuracy": 0.0,
+      "similar_work_correctness": 0.0,
+      "processing_failures": 1
+    },
+    {
+      "system": "full_bidrakshak",
+      "cases_evaluated": 10,
+      "decision_accuracy": 1.0,
+      "evidence_grounding_accuracy": 0.9,
+      "unsupported_accept_decisions": 0,
+      "silent_error_rate": 0.0,
+      "coverage": 0.8,
+      "review_rate": 0.5,
+      "abstention_rate": 0.2,
+      "stale_accept_after_amendments": 0,
+      "contradiction_detection_accuracy": 1.0,
+      "similar_work_correctness": 1.0,
+      "processing_failures": 1
+    }
+  ]
+}

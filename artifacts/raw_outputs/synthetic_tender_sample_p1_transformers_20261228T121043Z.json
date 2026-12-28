@@ -1,0 +1,28 @@
+{
+  "model_id": "bharatgenai/Patram1.5-7B",
+  "revision": null,
+  "backend": "transformers",
+  "config_snapshot": {
+    "model_id": "bharatgenai/Patram1.5-7B",
+    "revision": null,
+    "backend": "transformers",
+    "torch_dtype": "bfloat16",
+    "device_map": "auto",
+    "trust_remote_code": true,
+    "max_new_tokens": 1024,
+    "do_sample": false,
+    "vllm_base_url": "http://localhost:8000/v1",
+    "timeout_seconds": 120,
+    "hf_token_configured": false
+  },
+  "prompt": "Read this tender document page image and extract the Tender Reference No., Procuring Department, Bid Submission Deadline, EMD Amount, and Minimum Turnover.",
+  "image_path": "D:\\BIDRAKSHAK\\artifacts\\page_images\\synthetic_tender_sample_page_1.png",
+  "document_name": "synthetic_tender_sample.pdf",
+  "page_number": 1,
+  "raw_output": null,
+  "status": "failed",
+  "error_type": "PatramAccessError",
+  "error_message": "Access denied for gated model 'bharatgenai/Patram1.5-7B': You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/bharatgenai/Patram1.5-7B.\n401 Client Error. (Request ID: Root=1-6b3251c2-2e06892a6268aaa46f800050;94132e3c-238d-4cc7-b531-660ac6026c22)\n\nCannot access gated repo for url https://huggingface.co/bharatgenai/Patram1.5-7B/resolve/main/config.json.\nAccess to model bharatgenai/Patram1.5-7B is restricted. You must have access to it and be authenticated to access it. Please log in.. Accept the repository terms on Hugging Face and set HF_TOKEN.",
+  "runtime_seconds": 18.8659,
+  "timestamp_utc": "2026-12-28T12:10:43.310754+00:00"
+}

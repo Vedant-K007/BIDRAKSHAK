@@ -1,0 +1,59 @@
+[
+  {
+    "case_id": "CAL-01",
+    "category": "clear_tender",
+    "description": "Clear synthetic tender with valid Udyam exemption.",
+    "is_synthetic_fixture": true,
+    "requirement_id": "financial.emd_amount",
+    "attempt_1": {
+      "value": "INR 2,50,000",
+      "source_document": "cal_tender.pdf",
+      "page_number": 1,
+      "source_text": "EMD Amount: INR 2,50,000",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT"
+    },
+    "attempt_2": {
+      "value": "INR 2,50,000",
+      "source_document": "cal_tender.pdf",
+      "page_number": 1,
+      "source_text": "EMD Amount: INR 2,50,000",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT"
+    },
+    "ground_truth": {
+      "expected_value": "INR 2,50,000",
+      "expected_decision": "ACCEPT",
+      "has_evidence": true
+    }
+  },
+  {
+    "case_id": "CAL-02",
+    "category": "unsupported_agreement",
+    "description": "Two attempts agree on value without verbatim source_text.",
+    "is_synthetic_fixture": true,
+    "requirement_id": "financial.minimum_annual_turnover",
+    "attempt_1": {
+      "value": "INR 1.50 Crore",
+      "source_document": "cal_tender.pdf",
+      "page_number": 1,
+      "source_text": "",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT"
+    },
+    "attempt_2": {
+      "value": "INR 1.50 Crore",
+      "source_document": "cal_tender.pdf",
+      "page_number": 1,
+      "source_text": "",
+      "extraction_status": "EXTRACTED",
+      "evidence_type": "EXPLICIT"
+    },
+    "ground_truth": {
+      "expected_value": null,
+      "expected_decision": "ABSTAIN",
+      "has_evidence": false
+    }
+  }
+]
+
