@@ -2,13 +2,24 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+import os
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import logger
+from app.database.bootstrap_demo import ensure_serverless_bootstrapped
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if os.getenv("VERCEL") == "1" or os.getenv("AUTO_SEED_DEMO") == "1":
+        await ensure_serverless_bootstrapped()
+    yield
 
 
 def create_app() -> FastAPI:
@@ -23,7 +34,14 @@ def create_app() -> FastAPI:
         docs_url="/docs",
         redoc_url="/redoc",
         openapi_url="/openapi.json",
+        lifespan=lifespan,
     )
+
+    @app.middleware("http")
+    async def _serverless_bootstrap_guard(request: Request, call_next):
+        if os.getenv("VERCEL") == "1" or os.getenv("AUTO_SEED_DEMO") == "1":
+            await ensure_serverless_bootstrapped()
+        return await call_next(request)
 
     app.add_middleware(
         CORSMiddleware,
