@@ -4,6 +4,13 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 import os
+from pathlib import Path
+import sys
+
+# Ensure backend/app is on sys.path for bare module imports (e.g., risk_intelligence, reliability)
+_APP_DIR = str(Path(__file__).resolve().parent)
+if _APP_DIR not in sys.path:
+    sys.path.insert(0, _APP_DIR)
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
