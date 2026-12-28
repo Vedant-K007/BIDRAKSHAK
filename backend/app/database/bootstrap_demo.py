@@ -98,7 +98,7 @@ async def ensure_serverless_bootstrapped() -> None:
                 if user is None:
                     user = User(
                         email="demo@bidrakshak.in",
-                        password_hash=hash_password("BidRakshak@2026"),
+                        hashed_password=hash_password("BidRakshak@2026"),
                         full_name="Aarohan Engineering Pvt. Ltd.",
                         is_active=True,
                     )
@@ -170,14 +170,12 @@ async def ensure_serverless_bootstrapped() -> None:
                     doc_tender = Document(
                         id=doc_tender_id,
                         analysis_id=analysis.id,
-                        user_id=user.id,
+                        doc_role=DocumentRole.TENDER,
                         original_filename="Tender_Solar_Street_Lighting_2026.pdf",
-                        stored_filename=f"{doc_tender_id}_Tender_Solar_Street_Lighting_2026.pdf",
                         storage_path=rel_t,
                         mime_type="application/pdf",
                         file_size_bytes=2048,
-                        sha256_hash=sha_t,
-                        role=DocumentRole.TENDER_ORIGINAL,
+                        sha256=sha_t,
                         page_count=cnt_t,
                         processing_status="COMPLETED",
                     )
@@ -188,9 +186,10 @@ async def ensure_serverless_bootstrapped() -> None:
                                 document_id=doc_tender.id,
                                 page_number=pno,
                                 image_path=img_p,
-                                image_width=w,
-                                image_height=h,
-                                extracted_text=txt,
+                                width_px=w,
+                                height_px=h,
+                                text_layer=txt,
+                                is_readable=True,
                             )
                         )
 
@@ -215,14 +214,12 @@ async def ensure_serverless_bootstrapped() -> None:
                     doc_fin = Document(
                         id=doc_fin_id,
                         analysis_id=analysis.id,
-                        user_id=user.id,
+                        doc_role=DocumentRole.FINANCIAL_STATEMENT,
                         original_filename="Bidder_Financials_Experience_Certs.pdf",
-                        stored_filename=f"{doc_fin_id}_Bidder_Financials_Experience_Certs.pdf",
                         storage_path=rel_f,
                         mime_type="application/pdf",
                         file_size_bytes=1536,
-                        sha256_hash=sha_f,
-                        role=DocumentRole.SUPPORTING_FINANCIAL,
+                        sha256=sha_f,
                         page_count=cnt_f,
                         processing_status="COMPLETED",
                     )
@@ -233,51 +230,49 @@ async def ensure_serverless_bootstrapped() -> None:
                                 document_id=doc_fin.id,
                                 page_number=pno,
                                 image_path=img_p,
-                                image_width=w,
-                                image_height=h,
-                                extracted_text=txt,
+                                width_px=w,
+                                height_px=h,
+                                text_layer=txt,
+                                is_readable=True,
                             )
                         )
                     await db.flush()
 
                     req_to = TenderRequirement(
                         analysis_id=analysis.id,
-                        user_id=user.id,
-                        document_id=doc_tender.id,
-                        page_number=1,
-                        category="financial",
-                        field_key="minimum_annual_turnover",
-                        field_label="Minimum Average Annual Turnover",
+                        source_document_id=doc_tender.id,
+                        source_page=1,
+                        category="FINANCIAL_ELIGIBILITY",
+                        requirement_key="FINANCIAL.turnover",
+                        requirement_name="Minimum Average Annual Turnover",
                         extracted_value="INR 1.50 Crore",
                         source_text="Clause 3.1: Minimum Average Annual Turnover of INR 1.50 Crore.",
                         extraction_status="EXTRACTED",
-                        is_mandatory=True,
+                        evidence_type="EXPLICIT",
                     )
                     req_emd = TenderRequirement(
                         analysis_id=analysis.id,
-                        user_id=user.id,
-                        document_id=doc_tender.id,
-                        page_number=1,
-                        category="financial",
-                        field_key="emd_exemption",
-                        field_label="EMD Payment or Valid Udyam MSME Exemption",
+                        source_document_id=doc_tender.id,
+                        source_page=1,
+                        category="EMD_AND_SECURITY",
+                        requirement_key="EMD.amount",
+                        requirement_name="EMD Payment or Valid Udyam MSME Exemption",
                         extracted_value="INR 2,50,000 (Exempted for valid Udyam MSME)",
                         source_text="Clause 3.2: EMD of INR 2,50,000 (Exempted for valid Udyam MSME).",
                         extraction_status="EXTRACTED",
-                        is_mandatory=True,
+                        evidence_type="EXPLICIT",
                     )
                     req_iso = TenderRequirement(
                         analysis_id=analysis.id,
-                        user_id=user.id,
-                        document_id=doc_tender.id,
-                        page_number=2,
-                        category="mandatory_document",
-                        field_key="iso_9001_certificate",
-                        field_label="Valid ISO 9001:2015 Certificate",
+                        source_document_id=doc_tender.id,
+                        source_page=2,
+                        category="MANDATORY_DOCUMENTS",
+                        requirement_key="DOC.iso_9001",
+                        requirement_name="Valid ISO 9001:2015 Certificate",
                         extracted_value="Valid ISO 9001:2015 mandatory",
                         source_text="Clause 3.4: Valid ISO 9001:2015 and GST Registration mandatory.",
                         extraction_status="EXTRACTED",
-                        is_mandatory=True,
+                        evidence_type="EXPLICIT",
                     )
                     db.add_all([req_to, req_emd, req_iso])
                     await db.flush()
@@ -286,27 +281,32 @@ async def ensure_serverless_bootstrapped() -> None:
                         [
                             SupportingEvidence(
                                 analysis_id=analysis.id,
-                                user_id=user.id,
+                                requirement_id=req_to.id,
                                 document_id=doc_fin.id,
                                 page_number=1,
-                                document_category="FINANCIAL",
-                                field_name="average_annual_turnover",
-                                field_value="INR 2.45 Crore",
-                                source_text="Average Annual Turnover (FY23-25): INR 2.45 Crore",
+                                doc_category="FINANCIAL_STATEMENT",
+                                extracted_text="Average Annual Turnover (FY23-25): INR 2.45 Crore",
+                                extracted_fields={
+                                    "business_name": "Aarohan Engineering Pvt. Ltd.",
+                                    "annual_turnover": "INR 2.45 Crore",
+                                },
                                 extraction_status="EXTRACTED",
                                 validation_status="VALID",
+                                is_synthetic_fixture=True,
                             ),
                             SupportingEvidence(
                                 analysis_id=analysis.id,
-                                user_id=user.id,
+                                requirement_id=req_emd.id,
                                 document_id=doc_fin.id,
                                 page_number=1,
-                                document_category="REGISTRATION",
-                                field_name="udyam_registration",
-                                field_value="UDYAM-MH-26-0048192",
-                                source_text="Udyam Registration: UDYAM-MH-26-0048192",
+                                doc_category="SUPPORTING",
+                                extracted_text="Udyam Registration: UDYAM-MH-26-0048192",
+                                extracted_fields={
+                                    "udyam_registration": "UDYAM-MH-26-0048192",
+                                },
                                 extraction_status="EXTRACTED",
                                 validation_status="VALID",
+                                is_synthetic_fixture=True,
                             ),
                         ]
                     )
@@ -317,13 +317,12 @@ async def ensure_serverless_bootstrapped() -> None:
                         analysis_id=analysis.id,
                         user_id=user.id,
                         document_id=doc_tender.id,
-                        version_label="Original Tender",
-                        version_type="ORIGINAL",
-                        version_order=1,
+                        version_identifier="v1.0",
+                        version_type="ORIGINAL_TENDER",
                         clauses_override=[
                             ClauseInput(
                                 clause_number="3.1",
-                                heading="Minimum Annual Turnover",
+                                clause_heading="Minimum Annual Turnover",
                                 original_text="Minimum Average Annual Turnover of INR 1.50 Crore.",
                                 source_page=1,
                             )
@@ -334,14 +333,14 @@ async def ensure_serverless_bootstrapped() -> None:
                         analysis_id=analysis.id,
                         user_id=user.id,
                         document_id=doc_tender.id,
-                        version_label="Corrigendum 1",
-                        version_type="CORRIGENDUM_1",
-                        version_order=2,
-                        parent_version_id=v1.id,
+                        version_identifier="v1.1-CORR1",
+                        version_type="CORRIGENDUM",
+                        previous_version_id=v1.id,
+                        supersession_note="Corrigendum 1 updates Clause 3.1 turnover threshold.",
                         clauses_override=[
                             ClauseInput(
                                 clause_number="3.1",
-                                heading="Minimum Annual Turnover",
+                                clause_heading="Minimum Annual Turnover",
                                 original_text="Minimum Average Annual Turnover of INR 1.75 Crore.",
                                 source_page=1,
                             )
