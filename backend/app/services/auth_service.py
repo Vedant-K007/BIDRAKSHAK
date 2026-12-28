@@ -54,7 +54,10 @@ async def register_user(
 
 async def issue_tokens_for_user(db: AsyncSession, user: User) -> TokenResponse:
     settings = get_settings()
-    access = create_access_token(str(user.id))
+    access = create_access_token(
+        str(user.id),
+        extra_claims={"email": user.email, "full_name": user.full_name},
+    )
     refresh, expires_at = create_refresh_token(str(user.id))
     db.add(
         RefreshToken(

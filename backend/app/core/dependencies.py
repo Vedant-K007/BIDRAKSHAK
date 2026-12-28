@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import uuid
 
 from fastapi import Depends, status
@@ -11,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppHTTPException
-from app.core.security import decode_token
+from app.core.security import decode_token, hash_password
 from app.database.session import get_db
 from app.models.user import User
 
@@ -42,6 +43,21 @@ async def get_current_user(
 
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
+    if user is None and os.getenv("VERCEL") == "1" and payload.get("email"):
+        email = str(payload["email"]).strip().lower()
+        by_email = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
+        if by_email is not None:
+            user = by_email
+        else:
+            user = User(
+                id=user_id,
+                email=email,
+                hashed_password=hash_password(str(uuid.uuid4())),
+                full_name=str(payload.get("full_name") or email),
+                is_active=True,
+            )
+            db.add(user)
+            await db.flush()
     if user is None or not user.is_active:
         raise AppHTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

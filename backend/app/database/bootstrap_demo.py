@@ -16,9 +16,13 @@ from app.core.security import hash_password
 from app.database.init_db import init_db
 from app.database.session import get_session_factory
 from app.models.analysis import Analysis, AnalysisStatus
+from app.models.audit_event import AuditEvent
 from app.models.business_profile import BusinessProfile
+from app.models.compliance_decision import ComplianceDecision
+from app.models.corrigendum import Corrigendum
 from app.models.document import Document, DocumentRole
 from app.models.document_page import DocumentPage
+from app.models.evidence_match import EvidenceRequirementMatch
 from app.models.supporting_evidence import SupportingEvidence
 from app.models.tender_requirement import TenderRequirement
 from app.models.user import User
@@ -35,6 +39,15 @@ from app.services.similar_work_service import evaluate_experience, extract_exper
 
 _bootstrap_lock = asyncio.Lock()
 _bootstrapped = False
+
+# Deterministic IDs so every serverless container resolves the exact same demo user & analysis
+DEMO_USER_ID = uuid.uuid5(uuid.NAMESPACE_DNS, "bidrakshak-demo-user")
+DEMO_PROFILE_ID = uuid.uuid5(uuid.NAMESPACE_DNS, "bidrakshak-demo-profile")
+DEMO_ANALYSIS_ID = uuid.uuid5(uuid.NAMESPACE_DNS, "bidrakshak-demo-analysis-0142")
+DEMO_DOC_TENDER_ID = uuid.uuid5(uuid.NAMESPACE_DNS, "bidrakshak-demo-doc-tender")
+DEMO_DOC_CORR_ID = uuid.uuid5(uuid.NAMESPACE_DNS, "bidrakshak-demo-doc-corr")
+DEMO_DOC_FIN_ID = uuid.uuid5(uuid.NAMESPACE_DNS, "bidrakshak-demo-doc-fin")
+DEMO_DOC_GST_ID = uuid.uuid5(uuid.NAMESPACE_DNS, "bidrakshak-demo-doc-gst")
 
 
 def _create_pdf_and_render(
@@ -97,6 +110,7 @@ async def ensure_serverless_bootstrapped() -> None:
                 ).scalar_one_or_none()
                 if user is None:
                     user = User(
+                        id=DEMO_USER_ID,
                         email="demo@bidrakshak.in",
                         hashed_password=hash_password("BidRakshak@2026"),
                         full_name="Aarohan Engineering Pvt. Ltd.",
@@ -110,6 +124,7 @@ async def ensure_serverless_bootstrapped() -> None:
                 ).scalar_one_or_none()
                 if profile is None:
                     profile = BusinessProfile(
+                        id=DEMO_PROFILE_ID,
                         user_id=user.id,
                         business_name="Aarohan Engineering Pvt. Ltd.",
                         registration_number="U31900MH2018PTC309412",
@@ -133,12 +148,13 @@ async def ensure_serverless_bootstrapped() -> None:
 
                 if existing is None:
                     analysis = Analysis(
+                        id=DEMO_ANALYSIS_ID,
                         user_id=user.id,
                         business_profile_id=profile.id,
                         name="Supply and Installation of Solar Street Lighting Systems (Synthetic Demo)",
                         tender_reference="BR-DEMO-2026-0142",
                         procuring_department="Maharashtra Energy Development Agency (Synthetic)",
-                        notes="Auto-seeded synthetic demonstration tender for Track 3: Zero Silent Errors.",
+                        notes="Seeded synthetic demonstration tender covering ClauseDrift, ProofGraph, Similar-Work, Contradictions, Knockout, Pre-Bid Queries, and PDF Reporting.",
                         status=AnalysisStatus.COMPLETED,
                         model_state="SYNTHETIC_FIXTURE_MODE",
                         is_synthetic_fixture=True,
@@ -146,169 +162,313 @@ async def ensure_serverless_bootstrapped() -> None:
                     db.add(analysis)
                     await db.flush()
 
-                    doc_tender_id = uuid.uuid4()
                     rel_t, sha_t, cnt_t, pages_t = _create_pdf_and_render(
                         storage_root,
                         user.id,
                         analysis.id,
-                        doc_tender_id,
+                        DEMO_DOC_TENDER_ID,
                         "Tender_Solar_Street_Lighting_2026.pdf",
                         [
                             [
                                 "SYNTHETIC TENDER DOCUMENT - BR-DEMO-2026-0142",
                                 "Title: Supply and Installation of Solar Street Lighting Systems",
-                                "Submission Deadline: 2026-12-30 17:00 IST",
-                                "Clause 3.1: Minimum Average Annual Turnover of INR 1.50 Crore.",
-                                "Clause 3.2: EMD of INR 2,50,000 (Exempted for valid Udyam MSME).",
+                                "Clause 3.1: Bidder must hold a valid GST Registration Certificate.",
+                                "Clause 4.2: Minimum average annual turnover of INR 2.00 Crore over last 3 FYs.",
                             ],
                             [
-                                "Clause 3.3: Minimum 2 completed similar solar street lighting works >= INR 50 Lakh.",
-                                "Clause 3.4: Valid ISO 9001:2015 and GST Registration mandatory.",
+                                "Clause 5.1: Earnest Money Deposit (EMD) of INR 2,00,000 is mandatory.",
+                                "Clause 6.1: Bidder must have 3 completed similar solar street lighting projects worth INR 50 Lakh each.",
                             ],
                         ],
                     )
                     doc_tender = Document(
-                        id=doc_tender_id,
+                        id=DEMO_DOC_TENDER_ID,
                         analysis_id=analysis.id,
                         doc_role=DocumentRole.TENDER,
                         original_filename="Tender_Solar_Street_Lighting_2026.pdf",
                         storage_path=rel_t,
                         mime_type="application/pdf",
-                        file_size_bytes=2048,
+                        file_size_bytes=4096,
                         sha256=sha_t,
                         page_count=cnt_t,
                         processing_status="COMPLETED",
                     )
-                    db.add(doc_tender)
-                    for pno, img_p, w, h, txt in pages_t:
-                        db.add(
-                            DocumentPage(
-                                document_id=doc_tender.id,
-                                page_number=pno,
-                                image_path=img_p,
-                                width_px=w,
-                                height_px=h,
-                                text_layer=txt,
-                                is_readable=True,
-                            )
-                        )
 
-                    doc_fin_id = uuid.uuid4()
+                    rel_c, sha_c, cnt_c, pages_c = _create_pdf_and_render(
+                        storage_root,
+                        user.id,
+                        analysis.id,
+                        DEMO_DOC_CORR_ID,
+                        "Corrigendum_1_Solar_2026.pdf",
+                        [
+                            [
+                                "CORRIGENDUM NO. 1 (SYNTHETIC) - BR-DEMO-2026-0142",
+                                "Clause 4.2 Amended: Minimum average annual turnover revised to INR 3.00 Crore over last 3 FYs.",
+                                "Clause 3.1 Unchanged: Bidder must hold a valid GST Registration Certificate.",
+                            ]
+                        ],
+                    )
+                    doc_corr = Document(
+                        id=DEMO_DOC_CORR_ID,
+                        analysis_id=analysis.id,
+                        doc_role=DocumentRole.CORRIGENDUM,
+                        original_filename="Corrigendum_1_Solar_2026.pdf",
+                        storage_path=rel_c,
+                        mime_type="application/pdf",
+                        file_size_bytes=2048,
+                        sha256=sha_c,
+                        page_count=cnt_c,
+                        processing_status="COMPLETED",
+                    )
+
                     rel_f, sha_f, cnt_f, pages_f = _create_pdf_and_render(
                         storage_root,
                         user.id,
                         analysis.id,
-                        doc_fin_id,
-                        "Bidder_Financials_Experience_Certs.pdf",
+                        DEMO_DOC_FIN_ID,
+                        "CA_Turnover_Certificate_Aarohan.pdf",
                         [
                             [
-                                "CA TURNOVER & EXPERIENCE CERTIFICATE",
-                                "Bidder: Aarohan Engineering Pvt. Ltd.",
-                                "Average Annual Turnover (FY23-25): INR 2.45 Crore",
-                                "Udyam Registration: UDYAM-MH-26-0048192 | GSTIN: 27AABCA1234D1Z5",
-                                "Completed Work 1: Pune Smart Solar Streetlight - INR 62 Lakh (2025-09-15)",
-                                "Completed Work 2: Nashik Highway Solar Lighting - INR 54 Lakh (2024-11-20)",
+                                "CA TURNOVER CERTIFICATE (SYNTHETIC)",
+                                "Entity: Aarohan Engineering Pvt. Ltd.",
+                                "GSTIN: 27AABCA1234F1Z5",
+                                "Average Annual Turnover (FY 2023-26): INR 2.40 Crore",
                             ]
                         ],
                     )
                     doc_fin = Document(
-                        id=doc_fin_id,
+                        id=DEMO_DOC_FIN_ID,
                         analysis_id=analysis.id,
                         doc_role=DocumentRole.FINANCIAL_STATEMENT,
-                        original_filename="Bidder_Financials_Experience_Certs.pdf",
+                        original_filename="CA_Turnover_Certificate_Aarohan.pdf",
                         storage_path=rel_f,
                         mime_type="application/pdf",
-                        file_size_bytes=1536,
+                        file_size_bytes=2048,
                         sha256=sha_f,
                         page_count=cnt_f,
                         processing_status="COMPLETED",
                     )
-                    db.add(doc_fin)
-                    for pno, img_p, w, h, txt in pages_f:
-                        db.add(
-                            DocumentPage(
-                                document_id=doc_fin.id,
-                                page_number=pno,
-                                image_path=img_p,
-                                width_px=w,
-                                height_px=h,
-                                text_layer=txt,
-                                is_readable=True,
-                            )
-                        )
+
+                    rel_g, sha_g, cnt_g, pages_g = _create_pdf_and_render(
+                        storage_root,
+                        user.id,
+                        analysis.id,
+                        DEMO_DOC_GST_ID,
+                        "GST_Certificate_Aarohan.pdf",
+                        [
+                            [
+                                "GST REGISTRATION CERTIFICATE (SYNTHETIC)",
+                                "Legal Name: Aarohan Engineering Private Limited",
+                                "GSTIN: 27AABCA9999K1Z2",
+                                "Status: Active",
+                            ]
+                        ],
+                    )
+                    doc_gst = Document(
+                        id=DEMO_DOC_GST_ID,
+                        analysis_id=analysis.id,
+                        doc_role=DocumentRole.GST_CERTIFICATE,
+                        original_filename="GST_Certificate_Aarohan.pdf",
+                        storage_path=rel_g,
+                        mime_type="application/pdf",
+                        file_size_bytes=2048,
+                        sha256=sha_g,
+                        page_count=cnt_g,
+                        processing_status="COMPLETED",
+                    )
+
+                    db.add_all([doc_tender, doc_corr, doc_fin, doc_gst])
                     await db.flush()
 
-                    req_to = TenderRequirement(
+                    for doc_obj, p_list in [
+                        (doc_tender, pages_t),
+                        (doc_corr, pages_c),
+                        (doc_fin, pages_f),
+                        (doc_gst, pages_g),
+                    ]:
+                        for pno, img_rel, w, h, txt in p_list:
+                            db.add(
+                                DocumentPage(
+                                    document_id=doc_obj.id,
+                                    page_number=pno,
+                                    image_path=img_rel,
+                                    width_px=w,
+                                    height_px=h,
+                                    text_layer=txt,
+                                    is_readable=True,
+                                )
+                            )
+
+                    db.add(
+                        Corrigendum(
+                            analysis_id=analysis.id,
+                            document_id=doc_corr.id,
+                            corrigendum_number=1,
+                            issued_date_raw="2026-12-20",
+                            precedence_instruction="Corrigendum 1 supersedes Clause 4.2 of original tender.",
+                        )
+                    )
+
+                    req_gst = TenderRequirement(
                         analysis_id=analysis.id,
                         source_document_id=doc_tender.id,
+                        category="MANDATORY_DOCUMENTS",
+                        requirement_key="DOC.gst",
+                        requirement_name="GST Registration Certificate",
+                        extracted_value="Valid GST Certificate",
                         source_page=1,
+                        source_text="Clause 3.1: Bidder must hold a valid GST Registration Certificate.",
+                        extraction_status="EXTRACTED",
+                        evidence_type="EXPLICIT",
+                    )
+                    req_turn = TenderRequirement(
+                        analysis_id=analysis.id,
+                        source_document_id=doc_tender.id,
                         category="FINANCIAL_ELIGIBILITY",
                         requirement_key="FINANCIAL.turnover",
-                        requirement_name="Minimum Average Annual Turnover",
-                        extracted_value="INR 1.50 Crore",
-                        source_text="Clause 3.1: Minimum Average Annual Turnover of INR 1.50 Crore.",
+                        requirement_name="Minimum Annual Turnover",
+                        extracted_value="INR 2.00 Crore",
+                        source_page=1,
+                        source_text="Clause 4.2: Minimum average annual turnover of INR 2.00 Crore over last 3 FYs.",
                         extraction_status="EXTRACTED",
                         evidence_type="EXPLICIT",
                     )
                     req_emd = TenderRequirement(
                         analysis_id=analysis.id,
                         source_document_id=doc_tender.id,
-                        source_page=1,
                         category="EMD_AND_SECURITY",
                         requirement_key="EMD.amount",
-                        requirement_name="EMD Payment or Valid Udyam MSME Exemption",
-                        extracted_value="INR 2,50,000 (Exempted for valid Udyam MSME)",
-                        source_text="Clause 3.2: EMD of INR 2,50,000 (Exempted for valid Udyam MSME).",
+                        requirement_name="Earnest Money Deposit (EMD)",
+                        extracted_value="INR 2,00,000",
+                        source_page=2,
+                        source_text="Clause 5.1: Earnest Money Deposit (EMD) of INR 2,00,000 is mandatory. Bids without EMD receipt or valid exemption proof shall be rejected.",
                         extraction_status="EXTRACTED",
                         evidence_type="EXPLICIT",
                     )
-                    req_iso = TenderRequirement(
+                    req_exp = TenderRequirement(
                         analysis_id=analysis.id,
                         source_document_id=doc_tender.id,
+                        category="EXPERIENCE",
+                        requirement_key="EXP.similar_work",
+                        requirement_name="Similar-Work Experience",
+                        extracted_value="3 completed solar street lighting projects worth INR 50 Lakh each",
                         source_page=2,
-                        category="MANDATORY_DOCUMENTS",
-                        requirement_key="DOC.iso_9001",
-                        requirement_name="Valid ISO 9001:2015 Certificate",
-                        extracted_value="Valid ISO 9001:2015 mandatory",
-                        source_text="Clause 3.4: Valid ISO 9001:2015 and GST Registration mandatory.",
-                        extraction_status="EXTRACTED",
+                        source_text="Clause 6.1: Bidder must have 3 completed similar solar street lighting projects worth INR 50 Lakh each.",
+                        extraction_status="AMBIGUOUS",
                         evidence_type="EXPLICIT",
+                        review_flag=True,
                     )
-                    db.add_all([req_to, req_emd, req_iso])
+                    db.add_all([req_gst, req_turn, req_emd, req_exp])
+                    await db.flush()
+
+                    ev_gst = SupportingEvidence(
+                        analysis_id=analysis.id,
+                        requirement_id=req_gst.id,
+                        document_id=doc_gst.id,
+                        page_number=1,
+                        extracted_text="GSTIN: 27AABCA9999K1Z2, Legal Name: Aarohan Engineering Private Limited, Active",
+                        doc_category="GST_CERTIFICATE",
+                        extracted_fields={
+                            "business_name": "Aarohan Engineering Private Limited",
+                            "gstin": "27AABCA9999K1Z2",
+                        },
+                        extraction_status="EXTRACTED",
+                        validation_status="VALID",
+                        is_synthetic_fixture=True,
+                    )
+                    ev_fin = SupportingEvidence(
+                        analysis_id=analysis.id,
+                        requirement_id=req_turn.id,
+                        document_id=doc_fin.id,
+                        page_number=1,
+                        extracted_text="Average Annual Turnover (FY 2023-26): INR 2.40 Crore",
+                        doc_category="FINANCIAL_STATEMENT",
+                        extracted_fields={
+                            "business_name": "Aarohan Engineering Pvt. Ltd.",
+                            "gstin": "27AABCA1234F1Z5",
+                            "annual_turnover": "INR 2.40 Crore",
+                        },
+                        extraction_status="EXTRACTED",
+                        validation_status="VALID",
+                        is_synthetic_fixture=True,
+                    )
+                    db.add_all([ev_gst, ev_fin])
                     await db.flush()
 
                     db.add_all(
                         [
-                            SupportingEvidence(
+                            EvidenceRequirementMatch(
                                 analysis_id=analysis.id,
-                                requirement_id=req_to.id,
-                                document_id=doc_fin.id,
-                                page_number=1,
-                                doc_category="FINANCIAL_STATEMENT",
-                                extracted_text="Average Annual Turnover (FY23-25): INR 2.45 Crore",
-                                extracted_fields={
-                                    "business_name": "Aarohan Engineering Pvt. Ltd.",
-                                    "annual_turnover": "INR 2.45 Crore",
-                                },
-                                extraction_status="EXTRACTED",
-                                validation_status="VALID",
-                                is_synthetic_fixture=True,
+                                requirement_id=req_gst.id,
+                                supporting_evidence_id=ev_gst.id,
+                                match_reason="GST Registration Certificate matches mandatory registration requirement.",
+                                is_relevant=True,
                             ),
-                            SupportingEvidence(
+                            EvidenceRequirementMatch(
                                 analysis_id=analysis.id,
-                                requirement_id=req_emd.id,
-                                document_id=doc_fin.id,
-                                page_number=1,
-                                doc_category="SUPPORTING",
-                                extracted_text="Udyam Registration: UDYAM-MH-26-0048192",
-                                extracted_fields={
-                                    "udyam_registration": "UDYAM-MH-26-0048192",
-                                },
-                                extraction_status="EXTRACTED",
-                                validation_status="VALID",
-                                is_synthetic_fixture=True,
+                                requirement_id=req_turn.id,
+                                supporting_evidence_id=ev_fin.id,
+                                match_reason="CA certificate shows INR 2.40 Crore against original INR 2.00 Crore threshold.",
+                                is_relevant=True,
                             ),
                         ]
+                    )
+
+                    db.add_all(
+                        [
+                            ComplianceDecision(
+                                analysis_id=analysis.id,
+                                requirement_id=req_gst.id,
+                                supporting_evidence_id=ev_gst.id,
+                                decision="ACCEPT",
+                                verification_result="MANDATORY_DOC_VERIFIED",
+                                reason="Active synthetic GST registration verified on p.1.",
+                                recommended_action=None,
+                                is_synthetic_fixture=True,
+                                is_current=True,
+                            ),
+                            ComplianceDecision(
+                                analysis_id=analysis.id,
+                                requirement_id=req_turn.id,
+                                supporting_evidence_id=ev_fin.id,
+                                decision="ACCEPT",
+                                verification_result="FINANCIAL_ELIGIBILITY_PASSED",
+                                reason="INR 2.40 Crore satisfies original INR 2.00 Crore threshold.",
+                                recommended_action="Re-verify against Corrigendum 1 revised threshold (INR 3.00 Crore).",
+                                is_synthetic_fixture=True,
+                                is_current=True,
+                            ),
+                            ComplianceDecision(
+                                analysis_id=analysis.id,
+                                requirement_id=req_emd.id,
+                                supporting_evidence_id=None,
+                                decision="ABSTAIN",
+                                verification_result="MISSING_EVIDENCE",
+                                reason="No EMD payment receipt or valid exemption certificate uploaded.",
+                                recommended_action="Upload INR 2,00,000 EMD payment receipt or tender-compliant exemption proof.",
+                                is_synthetic_fixture=True,
+                                is_current=True,
+                            ),
+                            ComplianceDecision(
+                                analysis_id=analysis.id,
+                                requirement_id=req_exp.id,
+                                supporting_evidence_id=None,
+                                decision="SEND_FOR_REVIEW",
+                                verification_result="NEEDS_CLARIFICATION",
+                                reason="Aggregation rules for 3 similar projects require human verification.",
+                                recommended_action="Upload 3rd project completion certificate or raise pre-bid query.",
+                                is_synthetic_fixture=True,
+                                is_current=True,
+                            ),
+                        ]
+                    )
+                    db.add(
+                        AuditEvent(
+                            user_id=user.id,
+                            analysis_id=analysis.id,
+                            event_type="DEMO_ANALYSIS_SEEDED",
+                            details={"tender_reference": "BR-DEMO-2026-0142"},
+                        )
                     )
                     await db.flush()
 
@@ -322,32 +482,48 @@ async def ensure_serverless_bootstrapped() -> None:
                         clauses_override=[
                             ClauseInput(
                                 clause_number="3.1",
-                                clause_heading="Minimum Annual Turnover",
-                                original_text="Minimum Average Annual Turnover of INR 1.50 Crore.",
+                                clause_heading="GST Registration",
+                                original_text="Clause 3.1: Bidder must hold a valid GST Registration Certificate.",
                                 source_page=1,
-                            )
+                            ),
+                            ClauseInput(
+                                clause_number="4.2",
+                                clause_heading="Minimum Annual Turnover",
+                                original_text="Clause 4.2: Minimum average annual turnover of INR 2.00 Crore over last 3 FYs.",
+                                source_page=1,
+                            ),
                         ],
                     )
                     v2 = await create_tender_version(
                         db,
                         analysis_id=analysis.id,
                         user_id=user.id,
-                        document_id=doc_tender.id,
+                        document_id=doc_corr.id,
                         version_identifier="v1.1-CORR1",
                         version_type="CORRIGENDUM",
                         previous_version_id=v1.id,
-                        supersession_note="Corrigendum 1 updates Clause 3.1 turnover threshold.",
+                        supersession_note="Corrigendum 1 supersedes Clause 4.2 turnover threshold.",
                         clauses_override=[
                             ClauseInput(
                                 clause_number="3.1",
-                                clause_heading="Minimum Annual Turnover",
-                                original_text="Minimum Average Annual Turnover of INR 1.75 Crore.",
+                                clause_heading="GST Registration",
+                                original_text="Clause 3.1: Bidder must hold a valid GST Registration Certificate.",
                                 source_page=1,
-                            )
+                            ),
+                            ClauseInput(
+                                clause_number="4.2",
+                                clause_heading="Minimum Annual Turnover",
+                                original_text="Clause 4.2: Minimum average annual turnover of INR 3.00 Crore over last 3 FYs.",
+                                source_page=1,
+                            ),
                         ],
                     )
                     await compare_tender_versions(
-                        db, analysis_id=analysis.id, user_id=user.id, base_version_id=v1.id, target_version_id=v2.id
+                        db,
+                        analysis_id=analysis.id,
+                        user_id=user.id,
+                        base_version_id=v1.id,
+                        target_version_id=v2.id,
                     )
                     await extract_experience_projects(
                         db,
@@ -384,6 +560,21 @@ async def ensure_serverless_bootstrapped() -> None:
                                 work_order_ref="WO-2024-88",
                                 completion_cert_ref="CC-2024-88",
                             ),
+                            ProjectInput(
+                                document_id=doc_fin.id,
+                                page_number=1,
+                                project_name="Nagpur Industrial Park Lighting",
+                                client_name="MIDC",
+                                client_category="Government",
+                                work_order_number="WO-2026-03",
+                                project_description="Solar street lighting systems",
+                                completion_date_raw=None,
+                                contract_value_raw="INR 58 Lakh",
+                                contract_value_inr=5800000,
+                                completion_status="ONGOING",
+                                work_order_ref="WO-2026-03",
+                                completion_cert_ref=None,
+                            ),
                         ],
                     )
                     await evaluate_experience(db, analysis_id=analysis.id, user_id=user.id)
@@ -398,4 +589,3 @@ async def ensure_serverless_bootstrapped() -> None:
             logger.info("Serverless database & demo seed bootstrapped.")
         except Exception as exc:
             logger.warning("Serverless bootstrap warning: %s", exc)
-

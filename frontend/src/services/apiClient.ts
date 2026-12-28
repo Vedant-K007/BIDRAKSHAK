@@ -58,6 +58,12 @@ apiClient.interceptors.response.use(
             })
             .catch(() => {
               tokenStorage.clear();
+              if (
+                typeof window !== 'undefined' &&
+                !['/login', '/register', '/home'].includes(window.location.pathname)
+              ) {
+                window.location.assign('/login');
+              }
               return null;
             })
             .finally(() => {
