@@ -232,7 +232,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'hidden shrink-0 transition-all duration-200 lg:block',
+          'hidden shrink-0 transition-all duration-200 lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto',
           collapsed ? 'w-[72px]' : 'w-64',
         )}
       >
